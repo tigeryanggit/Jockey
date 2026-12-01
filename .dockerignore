@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.gitignore
+data/cache
+data/hkjc.sqlite
+data/hkjc.sqlite-*
+fixtures
+coverage
+*.md
+.env*
+npm-debug.log*

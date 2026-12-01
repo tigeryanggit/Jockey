@@ -1,0 +1,19 @@
+name: hkjc-ledger
+
+services:
+  app:
+    build: .
+    image: hkjc-results-ledger:latest
+    restart: unless-stopped
+    environment:
+      PORT: "4317"
+      HOSTNAME: "0.0.0.0"
+      HKJC_DATA_DIR: /data
+      HKJC_SAMPLE_DIR: /app/data/samples
+    volumes:
+      - ledger:/data
+    ports:
+      - "3002:4317"
+
+volumes:
+  ledger:

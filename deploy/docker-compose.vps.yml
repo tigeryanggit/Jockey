@@ -1,0 +1,13 @@
+services:
+  app:
+    container_name: hkjc-ledger
+    ports: !override
+      - "127.0.0.1:4317:4317"
+    networks:
+      - default
+      - motto
+
+networks:
+  motto:
+    external: true
+    name: motto_default
