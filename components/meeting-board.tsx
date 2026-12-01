@@ -192,6 +192,33 @@ export function MeetingBoard({ meeting, initialRace }: { meeting: MeetingView; i
                   預設按獨贏賠率由小至大排列。名次、馬號、獨贏賠率、檔位的標題可以再按一次改排序。獨贏賠率是馬會賽果頁該欄的數字，即開跑時（截止）賠率。
                   {missingOdds ? " 標成「—」的格子，該頁沒有公布；退出馬匹多數如此。" : ""}
                 </p>
+                <section className="mt-6 space-y-2" aria-labelledby="race-dividends">
+                  <h3 id="race-dividends" className="text-lg font-semibold">派彩</h3>
+                  {race.dividends?.length ? (
+                    <div className="overflow-x-auto rounded-xl border">
+                      <table className="w-full text-left text-sm" aria-labelledby="race-dividends">
+                        <thead className="bg-muted">
+                          <tr>
+                            <th scope="col" className="px-3 py-2">彩池</th>
+                            <th scope="col" className="px-3 py-2">勝出組合</th>
+                            <th scope="col" className="whitespace-nowrap px-3 py-2 text-right">派彩（HK$）</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {race.dividends.map(({ pool, combination, payout }, index) => (
+                            <tr key={index} className="border-t">
+                              <td className="px-3 py-2">{pool}</td>
+                              <td className="px-3 py-2 tabular-nums">{combination || "—"}</td>
+                              <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{payout}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">暫未有派彩資料。可按「向馬會更新」重新擷取。</p>
+                  )}
+                </section>
               </>
             )}
           </section>

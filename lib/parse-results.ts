@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import type { Cheerio } from "cheerio";
 import type { AnyNode } from "domhandler";
-import type { ParsedRacePage, RunnerDraft, VenueCode } from "./types";
+import type { ParsedRacePage, RaceDividend, RunnerDraft, VenueCode } from "./types";
 
 function clean(value: string): string {
   return value.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
@@ -216,8 +216,26 @@ export function parseLocalResultsHtml(html: string): ParsedRacePage {
   else if (date && runners.length > 0) status = "resulted";
   else if (date && headers.length > 0 && runners.length === 0) status = "missing";
 
+  const dividends: RaceDividend[] = [];
+  if (status === "resulted") {
+    const table = local.find(".dividend_tab table").filter((_, element) =>
+      $(element).find("thead").text().includes("勝出組合"),
+    ).first();
+    let pool = "";
+    table.find("tbody tr").each((_, row) => {
+      const cells = $(row).children("td");
+      const payoutOnly = cells.last().attr("colspan") === "2";
+      if (cells.length === 3 || (cells.length === 2 && payoutOnly)) pool = cellText(cells, 0);
+      if (!pool || cells.length < 2 || cells.length > 3) return;
+      const payout = cellText(cells, cells.length - 1);
+      const combination = payoutOnly ? "" : cellText(cells, cells.length - 2);
+      if (payout) dividends.push({ pool, combination, payout });
+    });
+  }
+
   return {
     date,
+    dividends,
     venueCode: venue?.code ?? null,
     venueName: venue?.name ?? null,
     raceNo,

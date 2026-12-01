@@ -31,6 +31,7 @@ function raceFromFixture(name: string): RaceDraft {
     raceTime: page.raceTime,
     status: page.status === "cancelled" ? "cancelled" : "resulted",
     note: page.note,
+    dividends: page.dividends,
     runners: page.runners,
   };
 }
@@ -52,6 +53,8 @@ test("stores an official meeting, searches the winner, and exports odds", () => 
   const meeting = getMeeting("2026-11-14", "ST");
   assert.ok(meeting);
   assert.equal(meeting.races.length, 3);
+  assert.deepEqual(meeting.races[0]?.dividends, draft.races[0]?.dividends);
+  assert.deepEqual(meeting.races.find((race) => race.raceNo === 6)?.dividends, []);
   assert.equal(meeting.races.find((race) => race.raceNo === 6)?.status, "cancelled");
   assert.equal(meeting.races.find((race) => race.raceNo === 6)?.runners.length, 0);
 

@@ -98,6 +98,12 @@ function migrate(db: SqlDatabase): void {
     CREATE INDEX IF NOT EXISTS idx_runners_name ON runners(horse_name);
     CREATE INDEX IF NOT EXISTS idx_races_meeting ON races(meeting_id);
   `);
+  db.transaction(() => {
+    const columns = db.prepare("PRAGMA table_info(races)").all() as { name: string }[];
+    if (!columns.some((column) => column.name === "dividends_json")) {
+      db.exec("ALTER TABLE races ADD COLUMN dividends_json TEXT");
+    }
+  }).immediate();
   const columns = db.prepare("PRAGMA table_info(runners)").all() as { name: string }[];
   if (!columns.some((column) => column.name === "trump")) {
     db.exec("ALTER TABLE runners ADD COLUMN trump INTEGER");
@@ -183,10 +189,10 @@ export function saveMeeting(draft: MeetingDraft, options: { replace?: boolean } 
   const insertRace = db.prepare(`
     INSERT INTO races (
       meeting_id, race_no, race_index, name_zh, class_line, distance_m, going, track,
-      prize, race_time, status, note
+      prize, race_time, status, note, dividends_json
     ) VALUES (
       @meeting_id, @race_no, @race_index, @name_zh, @class_line, @distance_m, @going, @track,
-      @prize, @race_time, @status, @note
+      @prize, @race_time, @status, @note, @dividends_json
     )
   `);
   const insertRunner = db.prepare(`
@@ -239,6 +245,7 @@ export function saveMeeting(draft: MeetingDraft, options: { replace?: boolean } 
         race_time: race.raceTime,
         status: race.status,
         note: race.note,
+        dividends_json: race.dividends?.length ? JSON.stringify(race.dividends) : null,
       });
       const raceId = Number(raceInfo.lastInsertRowid);
       for (const runner of race.runners) {
@@ -348,7 +355,7 @@ export function getMeeting(date: string, venue: VenueCode): MeetingView | null {
   const races = db
     .prepare(
       `SELECT id, race_no, race_index, name_zh, class_line, distance_m, going, track,
-              prize, race_time, status, note
+              prize, race_time, status, note, dividends_json
        FROM races WHERE meeting_id = ? ORDER BY race_no`,
     )
     .all(meeting.id) as {
@@ -364,6 +371,7 @@ export function getMeeting(date: string, venue: VenueCode): MeetingView | null {
     race_time: string | null;
     status: "resulted" | "cancelled" | "upcoming";
     note: string | null;
+    dividends_json: string | null;
   }[];
 
   const runnerStmt = db.prepare(
@@ -388,6 +396,7 @@ export function getMeeting(date: string, venue: VenueCode): MeetingView | null {
       raceTime: race.race_time,
       status: race.status,
       note: race.note,
+      dividends: race.dividends_json ? JSON.parse(race.dividends_json) : [],
       runners,
     };
   });

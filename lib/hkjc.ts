@@ -5,7 +5,7 @@ import { cacheDir } from "./paths";
 import { replaceDay } from "./db";
 import { parseRacecardHtml } from "./parse-racecard";
 import { parseLocalResultsHtml } from "./parse-results";
-import type { MeetingDraft, ParsedRacePage, RaceDraft, VenueCode } from "./types";
+import type { MeetingDraft, MeetingView, ParsedRacePage, RaceDraft, VenueCode } from "./types";
 import { applyWinOdds, parseWinOddsPayload, WIN_ODDS_QUERY } from "./win-odds";
 
 const MIN_GAP_MS = 1000;
@@ -154,6 +154,25 @@ async function loadRacePage(
   return { page, fromCache: false };
 }
 
+export function fillCachedDividends(meeting: MeetingView): void {
+  if (meeting.source !== "official") return;
+  for (const race of meeting.races) {
+    if (race.status !== "resulted" || race.dividends?.length) continue;
+    const file = cacheFile(meeting.date, meeting.venueCode, race.raceNo, "results");
+    let html: string;
+    try {
+      html = fs.readFileSync(file, "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw error;
+    }
+    const page = parseLocalResultsHtml(html);
+    if (matches(page, meeting.date, meeting.venueCode, race.raceNo)) {
+      race.dividends = page.dividends;
+    }
+  }
+}
+
 function toRace(page: ParsedRacePage): RaceDraft {
   if (page.raceNo == null || page.status === "missing") {
     throw new Error("賽果頁未有可儲存的場次。");
@@ -170,6 +189,7 @@ function toRace(page: ParsedRacePage): RaceDraft {
     raceTime: page.raceTime,
     status: page.status,
     note: page.note,
+    dividends: page.dividends,
     runners: page.status === "cancelled" ? [] : page.runners,
   };
 }

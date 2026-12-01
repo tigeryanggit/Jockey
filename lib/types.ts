@@ -28,6 +28,8 @@ export type RunnerDraft = {
   trump: boolean | null;
 };
 
+export type RaceDividend = { pool: string; combination: string; payout: string };
+
 export type RaceDraft = {
   raceNo: number;
   raceIndex: string | null;
@@ -40,6 +42,7 @@ export type RaceDraft = {
   raceTime: string | null;
   status: RaceStatus;
   note: string | null;
+  dividends?: RaceDividend[];
   runners: RunnerDraft[];
 };
 
@@ -67,6 +70,7 @@ export type ParsedRacePage = {
   raceTime: string | null;
   status: RaceStatus | "missing";
   note: string | null;
+  dividends?: RaceDividend[];
   runners: RunnerDraft[];
   discoveredRaceNos: number[];
 };

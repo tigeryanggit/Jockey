@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MeetingBoard } from "@/components/meeting-board";
 import { getMeeting } from "@/lib/db";
+import { fillCachedDividends } from "@/lib/hkjc";
 import { formatMeetingDate, isIsoDate, parseVenue } from "@/lib/format";
 
 export async function generateMetadata({
@@ -28,6 +29,7 @@ export default async function MeetingPage({
   if (!code || !isIsoDate(date)) notFound();
   const meeting = getMeeting(date, code);
   if (!meeting) notFound();
+  fillCachedDividends(meeting);
   const requested = Number(query.race);
   const initialRace = meeting.races.some((race) => race.raceNo === requested)
     ? requested

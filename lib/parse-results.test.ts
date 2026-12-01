@@ -23,6 +23,15 @@ test("parses Sha Tin race 1 runners, winner and final win odds", () => {
   assert.equal(page.raceTime, "1:09.18");
   assert.deepEqual(page.discoveredRaceNos, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.equal(page.runners.length, 14);
+  assert.deepEqual(page.dividends?.slice(0, 4), [
+    { pool: "獨贏", combination: "12", payout: "347.00" },
+    { pool: "位置", combination: "12", payout: "73.50" },
+    { pool: "位置", combination: "2", payout: "13.50" },
+    { pool: "位置", combination: "8", payout: "23.00" },
+  ]);
+  assert.deepEqual(page.dividends?.at(-1), {
+    pool: "四重彩", combination: "12,2,8,4", payout: "46,504.00",
+  });
 
   const winner = page.runners.find((runner) => runner.won);
   assert.ok(winner);
